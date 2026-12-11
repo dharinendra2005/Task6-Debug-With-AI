@@ -34,12 +34,30 @@ def assign_letter_grade(score: float) -> str:
 
 def calculate_weighted_average(scores: list[float], weights: list[float]) -> float:
     """Compute the weighted average score rounded to 2 decimal places."""
-    # Bug 2 (Input Validation / Edge Case Error):
-    # No check for empty lists, mismatched lengths, or zero total weights.
+    if not isinstance(scores, (list, tuple)) or not isinstance(weights, (list, tuple)):
+        raise TypeError("scores and weights must be lists or tuples.")
+    if len(scores) == 0 or len(weights) == 0:
+        raise ValueError("scores and weights cannot be empty.")
+    if len(scores) != len(weights):
+        raise ValueError("scores and weights must have the same length.")
+
     total = 0.0
-    for score, weight in zip(scores, weights):
+    total_weight = 0.0
+    for index, (raw_score, raw_weight) in enumerate(zip(scores, weights)):
+        score = _validate_finite_number(raw_score, f"scores[{index}]")
+        if score < 0 or score > 100:
+            raise ValueError(f"scores[{index}] must be between 0 and 100.")
+
+        weight = _validate_finite_number(raw_weight, f"weights[{index}]")
+        if weight < 0:
+            raise ValueError(f"weights[{index}] cannot be negative.")
+
         total += score * weight
-    return round(total / sum(weights), 2)
+        total_weight += weight
+
+    if total_weight <= 0:
+        raise ValueError("Total weight must be greater than zero.")
+    return round(total / total_weight, 2)
 
 
 def add_student(
