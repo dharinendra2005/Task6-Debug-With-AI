@@ -64,21 +64,26 @@ def add_student(
     name: str,
     scores: list[float],
     weights: list[float],
-    roster: list[dict] = [],
+    roster: list[dict] | None = None,
 ) -> list[dict]:
-    """Add a student record to a roster and return the updated roster."""
-    # Bug 3 (Runtime / Data-Handling Error):
-    # Mutable default list `roster=[]` shares state across separate function calls.
+    """Add a validated student record to a roster and return the roster."""
+    if not isinstance(name, str):
+        raise TypeError("Student name must be a string.")
+    cleaned_name = name.strip()
+    if not cleaned_name:
+        raise ValueError("Student name cannot be empty.")
+
+    target_roster = [] if roster is None else roster
     avg = calculate_weighted_average(scores, weights)
     grade = assign_letter_grade(avg)
-    roster.append(
+    target_roster.append(
         {
-            "name": name.strip(),
+            "name": cleaned_name,
             "average": avg,
             "grade": grade,
         }
     )
-    return roster
+    return target_roster
 
 
 def summarize_classroom(roster: list[dict]) -> dict:
