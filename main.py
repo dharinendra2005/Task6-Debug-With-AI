@@ -1,21 +1,35 @@
 """Student Grade & Roster Analyzer for Internship Task 6 (Debug With AI)."""
 
 import argparse
+import math
+
+
+def _validate_finite_number(value: object, label: str) -> float:
+    """Ensure value is a finite int or float (excluding booleans)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise TypeError(f"{label} must be a numeric value (int or float).")
+
+    numeric = float(value)
+    if not math.isfinite(numeric):
+        raise ValueError(f"{label} must be a finite number.")
+    return numeric
 
 
 def assign_letter_grade(score: float) -> str:
-    """Return the letter grade (A, B, C, D, or F) for a numeric score."""
-    # Bug 1 (Logical Error): Ascending checks catch 95 at >= 60 and return 'D'.
-    if score >= 60:
-        return "D"
-    elif score >= 70:
-        return "C"
-    elif score >= 80:
-        return "B"
-    elif score >= 90:
+    """Return the letter grade (A, B, C, D, or F) for a valid score (0-100)."""
+    numeric_score = _validate_finite_number(score, "score")
+    if numeric_score < 0 or numeric_score > 100:
+        raise ValueError("score must be between 0 and 100.")
+
+    if numeric_score >= 90:
         return "A"
-    else:
-        return "F"
+    if numeric_score >= 80:
+        return "B"
+    if numeric_score >= 70:
+        return "C"
+    if numeric_score >= 60:
+        return "D"
+    return "F"
 
 
 def calculate_weighted_average(scores: list[float], weights: list[float]) -> float:
